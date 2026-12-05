@@ -1,0 +1,8 @@
+# Requires Ollama running on the local machine with llama3.2 installed.
+# For hosted providers, change the identifier and set the provider's API key.
+cap ai requests to 1.
+bound ai prompts to 1000 characters.
+restrict ai outputs to 4000 characters.
+let model be connect language model "ollama/llama3.2".
+let answer be prompt model with "Explain Semauri in one sentence.".
+print answer.

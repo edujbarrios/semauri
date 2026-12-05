@@ -58,6 +58,7 @@ include!("backends/html.rs");
 include!("backends/json_schema.rs");
 include!("backends/shell.rs");
 include!("backends/filesystem_executor.rs");
+include!("backends/ai_providers.rs");
 include!("backends/runtime_executor.rs");
 
 include!("cli.rs");

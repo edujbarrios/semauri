@@ -1,6 +1,6 @@
 [package]
 name = "semauri"
-version = "0.79.0"
+version = "0.80.0"
 edition = "2021"
 rust-version = "1.83"
 description = "Natural-language-inspired programming language for humans and AI agents"
@@ -18,3 +18,6 @@ path = "src/main.rs"
 [dependencies]
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
+
+# Blocking HTTPS transport for explicitly permitted AI text inference.
+ureq = { version = "=2.12.1", default-features = false, features = ["tls"] }

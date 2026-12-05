@@ -1,6 +1,6 @@
 # Semauri — language and tooling guide
 
-Full reference for the [short Quick Start](../README.md). Commands and examples cover Semauri v0.77.0; consult the current release notes for changes.
+Full reference for the [short Quick Start](../README.md). Commands and examples cover Semauri through v0.80.0; consult the current release notes for changes.
 
 ## Agent quick start
 
@@ -1582,7 +1582,7 @@ Use `--json` for editor and CI integrations: the response contains `ok`, `status
 
 ## LLM and VLM primitives
 
-Semauri provides typed, provider-neutral primitives for language models, vision models, embeddings, tools, and bounded agents. They compile into an inspectable runtime plan. The built-in deterministic adapter executes `local/*` identifiers without network access; hosted identifiers require a provider adapter.
+Semauri provides typed, provider-neutral primitives for language models, vision models, embeddings, tools, and bounded agents. They compile into an inspectable runtime plan. The built-in deterministic adapter executes `local/*` identifiers without network access. Since v0.80.0, `openai/`, `anthropic/`, `gemini/` and `ollama/` support real text inference with the existing permission gates. See the [AI provider guide](ai-providers.md). Vision and embeddings remain simulator-only.
 
 ```text
 let model_identifier be string config "language_model".
@@ -1619,13 +1619,13 @@ Available primitives:
 
 Language-model and vision-model handles are distinct nominal types. Configuration reads, network, model loading, inference, image reads, console output, and tool execution remain explicit effects. Compilation never contacts a provider or reads credentials.
 
-Request limits reject additional uncached inference once exhausted. The response cache is in-memory and scoped to one program run. Retry policy is stored by the runtime for provider adapters; the deterministic local adapter does not manufacture transient failures.
+Request limits reject additional uncached inference once exhausted. The response cache is in-memory and scoped to one program run. Real text adapters retry only explicit transient HTTP statuses when requested, at most twice, and each attempt spends one request. The deterministic local adapter does not manufacture transient failures.
 
 ## Capability roadmap
 
 Semauri is useful today for deterministic programs and inspectable local AI workflows. The larger runtime is intentionally being built in layers. Important capabilities not yet claimed as complete are:
 
-- hosted-provider adapters with streaming, timeouts, rate limits, retry backoff, and fallback chains;
+- streaming, richer rate-limit/backoff policies, fallback chains, and hosted vision and embeddings (bounded non-streaming text adapters are available);
 - structured records/maps, JSON decoding, typed extraction, classification, and schema validation;
 - multi-turn conversation values, tool dispatch with validated arguments, execution traces, and cost accounting;
 - HTTP, general file I/O, command-line input, persistent key-value storage, vector search, and text chunking;
@@ -2297,7 +2297,7 @@ reset ai response cache.
 - The system message is **kept separate** from the user prompt and used to
   distinguish cache entries. The current `local/*` backend is only a
   deterministic simulator, **not** a real language model that follows system
-  instructions; provider adapters are still required for real inference.
+  instructions; real inference uses the provider adapters introduced in v0.80.0.
   Prompt bounds cover the system message plus the user's prompt.
 - `constrain ai cache to N entries.` sets a nonnegative integer limit on
   memoized responses. The oldest inserted entry is evicted first (FIFO);
