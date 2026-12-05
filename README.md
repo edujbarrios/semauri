@@ -13,6 +13,29 @@ and build programs without complicated syntax.
 [![Latest release](https://img.shields.io/github/v/release/edujbarrios/semauri?label=release)](https://github.com/edujbarrios/semauri/releases/latest)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
+## Why Semauri?
+
+Semauri brings together three complementary disciplines: human language,
+artificial intelligence, and formal programming.
+
+<p align="center">
+  <img src="assets/semauri_intersection.svg" alt="Semauri at the intersection of Human Language, Artificial Intelligence, and Formal Programming" width="620">
+</p>
+
+- **Human Language:** English-inspired syntax makes programs easier to read,
+  write, and understand.
+- **Artificial Intelligence:** A structured language designed for both humans
+  and AI agents to generate, inspect, and validate code.
+- **Formal Programming:** A defined grammar, static typing, and explicit
+  permissions give readable instructions precise computational meaning.
+
+Unlike free-form natural-language prompts, Semauri programs follow a defined
+grammar and are checked before execution. The goal is to bridge human intent
+and machine execution without sacrificing the precision of a programming
+language.
+
+**Human-readable. AI-friendly. Formally structured.**
+
 ## Install
 
 **Windows (PowerShell):**
