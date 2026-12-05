@@ -30,7 +30,7 @@ impl TextProvider {
             b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.')
                 || (provider == Self::Ollama && matches!(b, b':' | b'/'))
         });
-        if !valid || name == "." || name == ".." {
+        if !valid || name == "." || name == ".." || name.contains("://") || name.starts_with('/') {
             return Err("invalid AI provider model name");
         }
         Ok((provider, name))
