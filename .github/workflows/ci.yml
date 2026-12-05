@@ -14,8 +14,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - name: Verify committed Cargo lockfile
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo metadata --format-version 1 > /dev/null
+          if ! git diff --quiet -- Cargo.lock; then
+            echo 'BEGIN_SEMAURI_CARGO_LOCK'
+            cat Cargo.lock
+            echo 'END_SEMAURI_CARGO_LOCK'
+            echo 'Commit the regenerated Cargo.lock before release.'
+            exit 1
+          fi
       - name: Check example conformance
-        run: cargo test --test example_conformance
+        run: cargo test --locked --test example_conformance
       - name: Test Rust compiler
         # Rust test harness threads have a smaller default stack than the
         # normal CLI main thread. Deeply nested parser/optimizer regression
