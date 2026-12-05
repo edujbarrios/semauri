@@ -6,33 +6,24 @@
 
 **Readable like language. Precise like code.**
 
-Semauri is a statically typed programming language for humans and AI agents. Write
-plain-English-inspired statements in `.suri` files, check them before execution,
-and build programs without complicated syntax.
+Semauri is a statically typed programming language for humans and AI agents. Write plain-English-inspired statements in `.suri` files, check them before execution, and build programs without complicated syntax.
 
 [![Latest release](https://img.shields.io/github/v/release/edujbarrios/semauri?label=release)](https://github.com/edujbarrios/semauri/releases/latest)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 ## Why Semauri?
 
-Semauri brings together three complementary disciplines: human language,
-artificial intelligence, and formal programming.
+Semauri brings together three complementary disciplines: human language, artificial intelligence, and formal programming.
 
 <p align="center">
   <img src="assets/semauri_intersection.svg" alt="Semauri at the intersection of Human Language, Artificial Intelligence, and Formal Programming" width="620">
 </p>
 
-- **Human Language:** English-inspired syntax makes programs easier to read,
-  write, and understand.
-- **Artificial Intelligence:** A structured language designed for both humans
-  and AI agents to generate, inspect, and validate code.
-- **Formal Programming:** A defined grammar, static typing, and explicit
-  permissions give readable instructions precise computational meaning.
+- **Human Language:** English-inspired syntax makes programs easier to read, write, and understand.
+- **Artificial Intelligence:** A structured language designed for both humans and AI agents to generate, inspect, and validate code.
+- **Formal Programming:** A defined grammar, static typing, and explicit permissions give readable instructions precise computational meaning.
 
-Unlike free-form natural-language prompts, Semauri programs follow a defined
-grammar and are checked before execution. The goal is to bridge human intent
-and machine execution without sacrificing the precision of a programming
-language.
+Unlike free-form natural-language prompts, Semauri programs follow a defined grammar and are checked before execution. The goal is to bridge human intent and machine execution without sacrificing the precision of a programming language.
 
 **Human-readable. AI-friendly. Formally structured.**
 
@@ -51,10 +42,7 @@ curl -fsSL https://raw.githubusercontent.com/edujbarrios/semauri/main/install.sh
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-Installers download a platform-specific release and verify its SHA-256 checksum.
-Review downloaded scripts before executing them. You can also
-[download binaries manually](https://github.com/edujbarrios/semauri/releases/latest)
-or [build from Rust source](docs/language-guide.md#install-and-verify).
+Installers download a platform-specific release and verify its SHA-256 checksum. Review downloaded scripts before executing them. You can also [download binaries manually](https://github.com/edujbarrios/semauri/releases/latest) or [build from Rust source](docs/language-guide.md#install-and-verify).
 
 ## Your first Semauri program
 
@@ -102,58 +90,25 @@ end.
 assert result is equal to 49.
 ```
 
-**Composition rules:** end statements with `.`, use `:` to begin blocks and
-`end.` to close them. Keywords are case-insensitive (lowercase is canonical).
-Variables are immutable. Function parameters and expressions are statically
-type-checked; unsupported combinations fail before execution.
+**Composition rules:** end statements with `.`, use `:` to begin blocks and `end.` to close them. Keywords are case-insensitive (lowercase is canonical). Variables are immutable. Function parameters and expressions are statically type-checked; unsupported combinations fail before execution.
 
 ## Main features
 
-- **Types and data:** numbers, strings, booleans, typed lists, records,
-  dictionaries, JSON and Unicode-aware text tools.
-- **Collections and math:** `map every`, `filter every`, `count of`,
-  `count every`, sorting, statistics and numeric functions.
-- **Functions and flow:** reusable typed functions, `if`/`otherwise`,
-  loops, assertions and local modules/libraries.
-- **Tooling:** source formatter, static checker, built-in test runner,
-  explanations, effect inspection and machine-readable JSON reports.
-- **AI workflows:** typed AI/model primitives with inspectable plans and
-  explicit capabilities; text adapters for OpenAI, Anthropic, Gemini and Ollama.
+- **Types and data:** numbers, strings, booleans, typed lists, records, dictionaries, JSON and Unicode-aware text tools.
+- **Collections and math:** `map every`, `filter every`, `count of`, `count every`, sorting, statistics and numeric functions.
+- **Functions and flow:** reusable typed functions, `if`/`otherwise`, loops, assertions and local modules/libraries.
+- **Tooling:** source formatter, static checker, built-in test runner, explanations, effect inspection and machine-readable JSON reports.
+- **AI workflows:** typed AI/model primitives with inspectable plans and explicit capabilities; text adapters for OpenAI, Anthropic, Gemini and Ollama.
 
-### Real AI text inference (v0.80.0)
+**New in v0.80.0:** [Real AI text inference](docs/ai-providers.md) · [Runnable Ollama example](examples/ai_provider_text.suri) (explicit AI permissions required; hosted usage may incur charges).
 
-```text
-cap ai requests to 1.
-let model be connect language model "ollama/llama3.2".
-let answer be prompt model with "Explain Semauri in one sentence.".
-print answer.
-```
-
-```sh
-semauri run examples/ai_provider_text.suri --allow model_load --allow network --allow model_inference
-```
-
-Ollama must be running locally with the model installed. Hosted alternatives
-use the prefixes `openai/`, `anthropic/` and `gemini/` and API keys in the
-environment. See the [AI provider guide](docs/ai-providers.md) for setup, limits,
-permissions and scope. Hosted inference may incur provider charges.
-
-### Text processing (v0.79.0)
-
-Use `first word`, `last line`, `word count`, `line count`, and
-`normalize whitespace` for Unicode-aware text. Exact predicates
-`text has word "value"` and `text has line "value"` (or
-`does not have`) differ from substring `contains`.
-[Examples](examples/whole_text_membership.suri) · [Text composition](examples/text_composition.suri).
+**Text processing (v0.79.0):** [Exact word/line matching](examples/whole_text_membership.suri) · [Unicode text composition](examples/text_composition.suri).
 
 ### Clear terminal output, safe additional effects
 
-`print` works immediately with `semauri run FILE.suri` or
-`semauri FILE.suri`. `test` and `verify` likewise allow prints in tests
-by default. No `--allow-console` or `--allow console_write` is needed.
+`print` works immediately with `semauri run FILE.suri` or `semauri FILE.suri`. `test` and `verify` likewise allow prints in tests by default. No `--allow-console` or `--allow console_write` is needed.
 
-Other effects **still require permission**. For example, generating a secure
-random password needs:
+Other effects **still require permission**. For example, generating a secure random password needs:
 
 ```text
 let password be password of 20 characters.
@@ -165,8 +120,7 @@ semauri run examples/secure_password.suri --allow secure_random
 ```
 
 Use `semauri effects FILE.suri` to inspect required capabilities.
-Use `--deny-console` when running or testing programs in a restricted
-environment; printing is then disallowed. Avoid printing real secrets.
+Use `--deny-console` when running or testing programs in a restricted environment; printing is then disallowed. Avoid printing real secrets.
 
 ## Commands
 
