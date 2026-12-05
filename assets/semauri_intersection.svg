@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 520" width="700" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">Semauri at the intersection of three disciplines</title>
+  <desc id="desc">Three overlapping circles labeled Human Language, Artificial Intelligence, and Formal Programming, with Semauri at their intersection.</desc>
+  <rect x="1" y="1" width="698" height="518" rx="24" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
+  <g stroke-width="2.5">
+    <circle cx="262" cy="182" r="164" fill="#488bff" fill-opacity=".12" stroke="#5895ff"/>
+    <circle cx="438" cy="182" r="164" fill="#36b86a" fill-opacity=".12" stroke="#39b96c"/>
+    <circle cx="350" cy="331" r="164" fill="#ad69ff" fill-opacity=".12" stroke="#b174ff"/>
+  </g>
+  <g font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="24" fill="#f0f6fc" text-anchor="middle">
+    <text x="214" y="131"><tspan x="214">Human</tspan><tspan x="214" dy="30">Language</tspan></text>
+    <text x="486" y="131"><tspan x="486">Artificial</tspan><tspan x="486" dy="30">Intelligence</tspan></text>
+    <text x="350" y="389"><tspan x="350">Formal</tspan><tspan x="350" dy="30">Programming</tspan></text>
+    <text x="350" y="250" font-size="26" font-weight="700">Semauri</text>
+  </g>
+</svg>
