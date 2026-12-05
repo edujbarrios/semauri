@@ -136,6 +136,7 @@ fn execute_runtime_plan(plan: &RuntimePlan, config: &crate::ProgramConfig) -> Re
                 let model = expect_string(argument("model")?, operation, "model")?;
                 let image = expect_string(argument("image")?, operation, "image")?;
                 let prompt = expect_string(argument("prompt")?, operation, "prompt")?;
+                ensure_local_model(&model, operation)?;
                 Some(ai.infer(&model, &format!("{prompt} [image: {image}]"), operation)?)
             }
             ("ai", "embed_text") => {
@@ -166,7 +167,7 @@ fn execute_runtime_plan(plan: &RuntimePlan, config: &crate::ProgramConfig) -> Re
                 let model = expect_string(argument("model")?, operation, "model")?;
                 let system = expect_string(argument("system")?, operation, "system")?;
                 let max_turns = expect_nonnegative_integer(argument("max_turns")?, operation, "max_turns")?;
-                ensure_local_model(&model, operation)?;
+                ensure_text_model(&model, operation)?;
                 let handle = format!("semauri-agent:{}", ai.agents.len() + 1);
                 ai.agents.insert(handle.clone(), AgentRuntime {
                     model, system, max_turns, turns: 0,
@@ -292,7 +293,15 @@ fn expect_string(value: ValueData, operation: &RuntimeOperation, name: &str) -> 
 
 fn ensure_local_model(model: &str, operation: &RuntimeOperation) -> Result<()> {
     if model.starts_with("local/") { Ok(()) } else {
-        Err(runtime_error(operation, format!("model '{model}' needs a provider adapter; this release executes local/* models only")))
+        Err(runtime_error(operation, "vision and embeddings need a provider adapter; these operations execute local/* models only"))
+    }
+}
+
+fn ensure_text_model(model: &str, operation: &RuntimeOperation) -> Result<()> {
+    if model.starts_with("local/") {
+        Ok(())
+    } else {
+        TextProvider::parse(model).map(|_| ()).map_err(|message| runtime_error(operation, message))
     }
 }
 
@@ -376,6 +385,36 @@ impl AiRuntimeState {
         }
     }
 
+    fn infer_provider(
+        &mut self, model: &str, prompt: &str, context: &str, operation: &RuntimeOperation,
+    ) -> Result<ValueData> {
+        let (provider, name) = TextProvider::parse(model).map_err(|message| runtime_error(operation, message))?;
+        if prompt.len().saturating_add(context.len()) > HOSTED_AI_MAX_BYTES {
+            return Err(runtime_error(operation, "AI provider input exceeds the byte limit"));
+        }
+        let headers = provider.headers().map_err(|message| runtime_error(operation, message))?;
+        let body = provider.payload(name, prompt, context);
+        let url = provider.endpoint(name);
+        let agent = provider_http_agent();
+        let retries = self.retries.min(HOSTED_AI_MAX_RETRIES);
+        for attempt in 0..=retries {
+            self.account_request(operation)?;
+            match send_provider_request(&agent, &url, &headers, &body) {
+                Ok(response) => return provider.extract(&response)
+                    .map(ValueData::String).map_err(|message| runtime_error(operation, message)),
+                Err(error) if error.retryable() && attempt < retries => {
+                    // Stop immediately when another attempt would exceed the budget.
+                    if self.request_limit.is_some_and(|limit| self.requests >= limit) {
+                        return Err(runtime_error(operation, "AI request budget exhausted"));
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(250 * (attempt + 1)));
+                }
+                Err(error) => return Err(runtime_error(operation, error.message())),
+            }
+        }
+        Err(runtime_error(operation, "AI provider retry limit exhausted"))
+    }
+
     fn infer(&mut self, model: &str, prompt: &str, operation: &RuntimeOperation) -> Result<ValueData> {
         self.infer_with_context(model, prompt, "", operation)
     }
@@ -383,10 +422,10 @@ impl AiRuntimeState {
     fn infer_with_context(
         &mut self, model: &str, prompt: &str, context: &str, operation: &RuntimeOperation,
     ) -> Result<ValueData> {
-        ensure_local_model(model, operation)?;
+        ensure_text_model(model, operation)?;
         self.check_prompt_with_context(prompt, context, operation)?;
         // System context scopes the cache without leaking it in the local simulator's output.
-        let key = format!("{model}\0{context}\0{prompt}");
+        let key = json!([model, context, prompt]).to_string();
         if self.cache_enabled {
             if let Some(value) = self.cache.get(&key) {
                 self.check_output_length(value, operation)?;
@@ -394,9 +433,12 @@ impl AiRuntimeState {
                 return Ok(value.clone());
             }
         }
-        self.account_request(operation)?;
-        let _configured_retries = self.retries;
-        let value = ValueData::String(format!("[{model}] {prompt}"));
+        let value = if model.starts_with("local/") {
+            self.account_request(operation)?;
+            ValueData::String(format!("[{model}] {prompt}"))
+        } else {
+            self.infer_provider(model, prompt, context, operation)?
+        };
         // A rejected response is neither returned nor cached; the attempt consumed a request.
         self.check_output_length(&value, operation)?;
         if self.cache_enabled && self.cache_limit != Some(0) {

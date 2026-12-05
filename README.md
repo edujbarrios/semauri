@@ -118,7 +118,25 @@ type-checked; unsupported combinations fail before execution.
 - **Tooling:** source formatter, static checker, built-in test runner,
   explanations, effect inspection and machine-readable JSON reports.
 - **AI workflows:** typed AI/model primitives with inspectable plans and
-  explicit capabilities; provider integration remains in development.
+  explicit capabilities; text adapters for OpenAI, Anthropic, Gemini and Ollama.
+
+### Real AI text inference (v0.80.0)
+
+```text
+cap ai requests to 1.
+let model be connect language model "ollama/llama3.2".
+let answer be prompt model with "Explain Semauri in one sentence.".
+print answer.
+```
+
+```sh
+semauri run examples/ai_provider_text.suri --allow model_load --allow network --allow model_inference
+```
+
+Ollama must be running locally with the model installed. Hosted alternatives
+use the prefixes `openai/`, `anthropic/` and `gemini/` and API keys in the
+environment. See the [AI provider guide](docs/ai-providers.md) for setup, limits,
+permissions and scope. Hosted inference may incur provider charges.
 
 ### Text processing (v0.79.0)
 
@@ -174,7 +192,7 @@ For additional CLI and language syntax, see the
 [Local libraries](docs/external-libraries.md) ·
 [English course](learn_to_code/en/) · [Curso en español](learn_to_code/es/) ·
 [VS Code](editors/vscode/) · [Jupyter](integrations/jupyter/README.md) ·
-[Release notes](docs/releases/0.79.0.md) · [Benchmarks](benches/BASELINE.md) ·
+[Release notes](docs/releases/0.80.0.md) · [Benchmarks](benches/BASELINE.md) ·
 [Contributing](CONTRIBUTING.md)
 
 ## Citation and license

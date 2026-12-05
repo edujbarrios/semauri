@@ -1,5 +1,15 @@
 ## Unreleased
 
+## 0.80.0 — 2026-12-05
+
+### Real AI text inference
+- Add non-streaming text adapters for OpenAI, Anthropic, Gemini and loopback Ollama via native Rust HTTPS.
+- Preserve explicit permissions, request and turn budgets, prompt/output limits and deterministic offline local simulation.
+- Read credentials from environment only at inference time, use fixed endpoints and refuse redirects; redact provider error bodies.
+- Bound provider input/response bytes, output tokens, connection time and explicitly configured retries.
+- Preserve system/user separation, use unambiguous cache keys, and reject incomplete responses. Vision, hosted embeddings and tool dispatch remain out of scope.
+- Add adapter fixtures, loopback transport coverage, permission regression tests, examples and provider documentation.
+
 ## 0.79.0 — 2026-11-19
 
 ### Exact word and line membership
